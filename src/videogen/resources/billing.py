@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Mapping, Optional
-from urllib.parse import quote
+
+from .._http import format_path
 
 if TYPE_CHECKING:
     from ..client import AsyncVideoGen, VideoGen
@@ -49,10 +50,9 @@ class BillingResource:
         options: Optional[Mapping[str, Any]] = None, cancel_event: Any = None,
     ) -> Any:
         """Read the original order before retrying an uncertain purchase."""
-        encoded_order_id = quote(order_id, safe="")
         return self._client.request(
             method="GET",
-            path=f'/v1/billing/orders/{encoded_order_id}',
+            path=format_path("/v1/billing/orders/{order_id}", {"order_id": order_id}),
             body=None,
             cancel_event=_cancel_event(cancel_event, options),
         )
@@ -64,10 +64,9 @@ class BillingResource:
         options: Optional[Mapping[str, Any]] = None, cancel_event: Any = None,
     ) -> Any:
         """Complete this quote only after exact user approval. The token is transport-only."""
-        encoded_order_id = quote(order_id, safe="")
         return self._client.request(
             method="POST",
-            path=f'/v1/billing/orders/{encoded_order_id}/complete',
+            path=format_path("/v1/billing/orders/{order_id}/complete", {"order_id": order_id}),
             body={"revision": revision, "idempotency_key": idempotency_key},
             cancel_event=_cancel_event(cancel_event, options),
             payment_token=payment_token,
@@ -79,10 +78,9 @@ class BillingResource:
         options: Optional[Mapping[str, Any]] = None, cancel_event: Any = None,
     ) -> Any:
         """Cancel an unpaid order. This does not refund an already settled payment."""
-        encoded_order_id = quote(order_id, safe="")
         return self._client.request(
             method="POST",
-            path=f'/v1/billing/orders/{encoded_order_id}/cancel',
+            path=format_path("/v1/billing/orders/{order_id}/cancel", {"order_id": order_id}),
             body={},
             cancel_event=_cancel_event(cancel_event, options),
         )
@@ -93,10 +91,9 @@ class BillingResource:
         options: Optional[Mapping[str, Any]] = None, cancel_event: Any = None,
     ) -> Any:
         """Request a support-reviewed refund; this does not complete a refund."""
-        encoded_order_id = quote(order_id, safe="")
         return self._client.request(
             method="POST",
-            path=f'/v1/billing/orders/{encoded_order_id}/refund',
+            path=format_path("/v1/billing/orders/{order_id}/refund", {"order_id": order_id}),
             body={"reason": reason},
             cancel_event=_cancel_event(cancel_event, options),
         )
@@ -138,10 +135,9 @@ class AsyncBillingResource:
         options: Optional[Mapping[str, Any]] = None, cancel_event: Any = None,
     ) -> Any:
         """Read the original order before retrying an uncertain purchase."""
-        encoded_order_id = quote(order_id, safe="")
         return await self._client.request(
             method="GET",
-            path=f'/v1/billing/orders/{encoded_order_id}',
+            path=format_path("/v1/billing/orders/{order_id}", {"order_id": order_id}),
             body=None,
             cancel_event=_cancel_event(cancel_event, options),
         )
@@ -153,10 +149,9 @@ class AsyncBillingResource:
         options: Optional[Mapping[str, Any]] = None, cancel_event: Any = None,
     ) -> Any:
         """Complete this quote only after exact user approval. The token is transport-only."""
-        encoded_order_id = quote(order_id, safe="")
         return await self._client.request(
             method="POST",
-            path=f'/v1/billing/orders/{encoded_order_id}/complete',
+            path=format_path("/v1/billing/orders/{order_id}/complete", {"order_id": order_id}),
             body={"revision": revision, "idempotency_key": idempotency_key},
             cancel_event=_cancel_event(cancel_event, options),
             payment_token=payment_token,
@@ -168,10 +163,9 @@ class AsyncBillingResource:
         options: Optional[Mapping[str, Any]] = None, cancel_event: Any = None,
     ) -> Any:
         """Cancel an unpaid order. This does not refund an already settled payment."""
-        encoded_order_id = quote(order_id, safe="")
         return await self._client.request(
             method="POST",
-            path=f'/v1/billing/orders/{encoded_order_id}/cancel',
+            path=format_path("/v1/billing/orders/{order_id}/cancel", {"order_id": order_id}),
             body={},
             cancel_event=_cancel_event(cancel_event, options),
         )
@@ -182,10 +176,9 @@ class AsyncBillingResource:
         options: Optional[Mapping[str, Any]] = None, cancel_event: Any = None,
     ) -> Any:
         """Request a support-reviewed refund; this does not complete a refund."""
-        encoded_order_id = quote(order_id, safe="")
         return await self._client.request(
             method="POST",
-            path=f'/v1/billing/orders/{encoded_order_id}/refund',
+            path=format_path("/v1/billing/orders/{order_id}/refund", {"order_id": order_id}),
             body={"reason": reason},
             cancel_event=_cancel_event(cancel_event, options),
         )

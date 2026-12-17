@@ -2,7 +2,8 @@ import asyncio
 import json
 import unittest
 import httpx
-from videogen import AsyncVideoGen, VideoGen
+from videogen import AsyncVideoGen, VideoGen, VideoGenError
+from videogen._http import format_path
 
 PROJECT_ID = "vg_proj_0000000000000000000000"
 EDIT_ID = "11111111-1111-4111-8111-111111111111"
@@ -48,3 +49,17 @@ class UndoProjectEditTests(unittest.TestCase):
             self.assertEqual(len(calls), 1)
             self.assertEqual(json.loads(calls[0].content), {"mutationId": UNDO_ID})
         asyncio.run(run())
+
+
+class FormatPathTests(unittest.TestCase):
+    def test_rejects_none_bool_traversal_and_control_chars(self):
+        for bad_value in [None, True, False, "", ".", "..", "../admin", "abc\n123"]:
+            with self.assertRaises(VideoGenError) as ctx:
+                format_path("/v1/projects/{projectId}", {"projectId": bad_value})
+            self.assertEqual(ctx.exception.status, 400)
+
+    def test_encodes_valid_path_parameter(self):
+        self.assertEqual(
+            format_path("/v1/projects/{projectId}", {"projectId": "vg_proj_abc"}),
+            "/v1/projects/vg_proj_abc",
+        )

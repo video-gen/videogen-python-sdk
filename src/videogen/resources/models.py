@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Mapping, Optional
-from urllib.parse import quote
+
+from .._http import format_path
 
 if TYPE_CHECKING:
     from ..client import AsyncVideoGen, VideoGen
@@ -32,7 +33,8 @@ class ModelsResource:
     ) -> Any:
         """Read status and refresh the completed MP4 download URL. Timestamps are Unix seconds."""
         return self._client.request(
-            method="GET", path="/v1/models/model-1/generations/" + quote(generation_id, safe=""),
+            method="GET",
+            path=format_path("/v1/models/model-1/generations/{generation_id}", {"generation_id": generation_id}),
             cancel_event=cancel_event if cancel_event is not None else (options or {}).get("cancel_event"),
         )
 
@@ -72,7 +74,8 @@ class AsyncModelsResource:
     ) -> Any:
         """Read status and refresh the completed MP4 download URL. Timestamps are Unix seconds."""
         return await self._client.request(
-            method="GET", path="/v1/models/model-1/generations/" + quote(generation_id, safe=""),
+            method="GET",
+            path=format_path("/v1/models/model-1/generations/{generation_id}", {"generation_id": generation_id}),
             cancel_event=cancel_event if cancel_event is not None else (options or {}).get("cancel_event"),
         )
 

@@ -41,10 +41,16 @@ run = vg.workflows.script_to_video_and_wait(
         },
     ],
 )
-print(run.download_url)
+
+if run["status"] != "succeeded":
+    raise RuntimeError(f"Workflow run ended with status {run['status']}")
+
+print(run["download_url"])
 ```
 
 Omit `api_key` to read `VIDEOGEN_API_KEY` from the environment.
+
+Workflow and tool `*_and_wait` wrappers can return `awaiting_approval` without throwing (see [Helpers](#helpers)). Check for `succeeded` before using the outputs.
 
 ### Async client
 
@@ -72,7 +78,11 @@ run = await vg.workflows.script_to_video_and_wait(
         },
     ],
 )
-print(run.download_url)
+
+if run["status"] != "succeeded":
+    raise RuntimeError(f"Workflow run ended with status {run['status']}")
+
+print(run["download_url"])
 ```
 
 ## What you can do
@@ -142,7 +152,11 @@ run = vg.workflows.prompt_to_video_clip_and_wait(
     prompt="A glass of water catching morning light on a kitchen counter, slow push-in",
     quality="HIGH",
 )
-print(run.download_url)
+
+if run["status"] != "succeeded":
+    raise RuntimeError(f"Workflow run ended with status {run['status']}")
+
+print(run["download_url"])
 ```
 
 Other workflow starters: `voiceover_to_video_and_wait` (uploaded audio `file_id`), `slideshow_to_video_and_wait` (deck `file_id`), `video_to_video_and_wait` (restyles an uploaded `video_file_id` or a public `video_url` from a `prompt`), `translate_video_and_wait` (translates an uploaded `video_file_id` into each of `output_languages`, one editable video per language; read each language's `editable_video_id` from the run's `outputs` and pass it to `export_and_wait`).
@@ -159,6 +173,9 @@ execution = vg.tools.generate_image_and_wait(
     prompt="A sunset over a calm ocean, cinematic lighting",
     quality="HIGH",
 )
+
+if execution["status"] != "succeeded":
+    raise RuntimeError(f"Tool execution ended with status {execution['status']}")
 
 results = execution.get("results") or []
 file_id = results[0]["file_id"] if results else None

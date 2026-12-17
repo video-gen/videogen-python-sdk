@@ -133,6 +133,7 @@ class SyncHttpClient:
             "Authorization": f"Bearer {self.api_key}",
             "Accept": "application/json",
             "X-VideoGen-Client": self.client_id,
+            "User-Agent": f"videogen-sdk-python ({self.client_id})",
         }
         if idempotency_key is not None:
             headers["Idempotency-Key"] = idempotency_key
@@ -239,6 +240,7 @@ class AsyncHttpClient:
             "Authorization": f"Bearer {self.api_key}",
             "Accept": "application/json",
             "X-VideoGen-Client": self.client_id,
+            "User-Agent": f"videogen-sdk-python ({self.client_id})",
         }
         if idempotency_key is not None:
             headers["Idempotency-Key"] = idempotency_key
@@ -331,8 +333,25 @@ def split_request_args(
     return path_values, query_values, body, cancel_event
 
 
+def _has_ascii_control_char(value: str) -> bool:
+    return any(ord(ch) <= 0x1F or ord(ch) == 0x7F for ch in value)
+
+
 def format_path(path_template: str, path_values: Mapping[str, Any]) -> str:
     path = path_template
     for key, value in path_values.items():
-        path = path.replace("{" + key + "}", quote(str(value), safe=""))
+        if value is None or isinstance(value, bool):
+            raise VideoGenError(
+                f'Invalid path parameter "{key}"',
+                status=400,
+                body={"message": f'Invalid path parameter "{key}"'},
+            )
+        str_value = str(value)
+        if not str_value or str_value == "." or ".." in str_value or _has_ascii_control_char(str_value):
+            raise VideoGenError(
+                f'Invalid path parameter "{key}"',
+                status=400,
+                body={"message": f'Invalid path parameter "{key}"'},
+            )
+        path = path.replace("{" + key + "}", quote(str_value, safe=""))
     return path
